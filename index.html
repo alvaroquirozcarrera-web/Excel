@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase Completa de Excel — De Básico a Experto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F5F3;
+  --surface:#FFFFFF;
+  --ink:#14211A;
+  --ink-dim:#57685E;
+  --line:#DCE4DE;
+  --line-strong:#BFCCC3;
+
+  --excel:#1D6F42;
+  --excel-bright:#21A366;
+  --link:#2564EB;
+  --amber:#D97706;
+  --danger:#DC2626;
+  --purple:#7C3AED;
+
+  --grid-header:#E7EFE9;
+  --grid-line:#D3DED7;
+}
+*{box-sizing:border-box;}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased;}
+h1,h2,h3,.disp{font-family:'Lexend',sans-serif;}
+.mono{font-family:'JetBrains Mono',monospace;}
+a{color:var(--link);}
+::selection{background:var(--excel-bright); color:#fff;}
+
+/* ============ HERO ============ */
+.hero{max-width:1200px; margin:0 auto; padding:64px 5vw 26px;}
+.eyebrow{display:inline-flex; gap:8px; align-items:center; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--excel); background:#E6F5EC; border:1px solid #BFE6D2; padding:7px 14px; border-radius:999px;}
+.hero h1{font-size:clamp(30px,4.6vw,50px); line-height:1.06; font-weight:800; margin:20px 0 14px; max-width:820px;}
+.hero h1 .accent{color:var(--excel);}
+.hero p.lead{max-width:660px; font-size:16px; line-height:1.65; color:var(--ink-dim); margin:0 0 26px;}
+.hero-stats{display:flex; flex-wrap:wrap; gap:12px;}
+.stat{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:13px 18px; min-width:130px;}
+.stat b{display:block; font-family:'Lexend',sans-serif; font-size:21px;}
+.stat span{font-size:11.5px; color:var(--ink-dim);}
+
+/* ============ CONTROLS: search + category chips ============ */
+.controls{
+  position:sticky; top:0; z-index:40; background:rgba(243,245,243,.92); backdrop-filter:blur(6px);
+  padding:14px 5vw; border-bottom:1px solid var(--line);
+}
+.controls-inner{max-width:1200px; margin:0 auto; display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
+#searchBox{
+  flex:1 1 220px; padding:10px 16px; border:1px solid var(--line-strong); border-radius:10px; font-size:14px;
+  font-family:'Inter',sans-serif; background:var(--surface); color:var(--ink);
+}
+.cat-chip{border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); font-size:12.5px; font-weight:600; padding:7px 14px; border-radius:999px; cursor:pointer; white-space:nowrap;}
+.cat-chip.active{background:var(--excel); color:#fff; border-color:var(--excel);}
+.chip-scroll{display:flex; gap:8px; overflow-x:auto; padding-bottom:2px;}
+
+/* ============ SECTION LABEL ============ */
+.section-label{max-width:1200px; margin:40px auto 4px; padding:0 5vw; display:flex; align-items:baseline; gap:12px;}
+.section-label h2{font-size:23px; margin:0;}
+.section-label .count{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-dim);}
+
+/* ============ FORMULA GRID ============ */
+.formula-grid{max-width:1200px; margin:16px auto 10px; padding:0 5vw; display:grid; grid-template-columns:repeat(2,1fr); gap:18px;}
+@media(max-width:880px){.formula-grid{grid-template-columns:1fr;}}
+
+.f-card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px 22px; border-top:4px solid var(--lvl,var(--excel));}
+.f-card.hidden{display:none;}
+.f-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+.f-top h3{margin:0; font-family:'JetBrains Mono',monospace; font-size:17px; color:var(--ink);}
+.f-en{font-size:11px; color:var(--ink-dim); font-family:'JetBrains Mono',monospace;}
+.lvl-badge{font-family:'JetBrains Mono',monospace; font-size:9.5px; text-transform:uppercase; letter-spacing:.05em; padding:3px 8px; border-radius:999px; background:var(--grid-header); color:var(--ink-dim); white-space:nowrap;}
+
+.syntax{background:#0E1524; color:#D7E1F2; font-family:'JetBrains Mono',monospace; font-size:12.5px; padding:9px 12px; border-radius:8px; margin:10px 0; overflow-x:auto;}
+.f-desc{font-size:13.5px; color:var(--ink-dim); line-height:1.6; margin:8px 0 14px;}
+
+/* mini spreadsheet */
+.mini-sheet{border:1px solid var(--grid-line); border-radius:8px; overflow:hidden; margin-bottom:10px;}
+.mini-fbar{display:flex; align-items:center; gap:8px; background:#F7FAF8; border-bottom:1px solid var(--grid-line); padding:6px 10px; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--excel);}
+.mini-fbar .fx{color:var(--ink-dim); font-weight:700;}
+table.gtable{width:100%; border-collapse:collapse; font-size:12px;}
+table.gtable th{background:var(--grid-header); color:var(--ink-dim); font-weight:600; padding:5px 8px; border:1px solid var(--grid-line); font-family:'JetBrains Mono',monospace; font-size:10.5px;}
+table.gtable td{padding:6px 8px; border:1px solid var(--grid-line); color:var(--ink);}
+table.gtable td.rownum{background:var(--grid-header); color:var(--ink-dim); font-family:'JetBrains Mono',monospace; text-align:center; font-size:10.5px;}
+table.gtable td.result{background:#E6F5EC; color:var(--excel); font-weight:700;}
+
+.f-tip{font-size:12px; color:var(--ink-dim); background:var(--bg); border-radius:8px; padding:9px 11px; line-height:1.55;}
+.f-tip b{color:var(--ink);}
+
+/* ============ AUTOMATION FEATURE CARDS ============ */
+.auto-grid{max-width:1200px; margin:16px auto 60px; padding:0 5vw; display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+@media(max-width:900px){.auto-grid{grid-template-columns:1fr;}}
+.auto-card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px;}
+.auto-card .aicon{font-size:24px;}
+.auto-card h4{margin:10px 0 6px; font-size:15.5px;}
+.auto-card p{margin:0 0 8px; font-size:13px; color:var(--ink-dim); line-height:1.6;}
+.auto-card ul{margin:6px 0 0; padding-left:18px; font-size:12.5px; color:var(--ink-dim); line-height:1.7;}
+
+/* ============ QUIZ ============ */
+.quiz-section{max-width:900px; margin:20px auto 70px; padding:0 5vw;}
+.quiz-head{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;}
+.quiz-head h2{margin:0; font-size:25px;}
+.quiz-score{font-family:'JetBrains Mono',monospace; font-size:13px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:8px 16px;}
+.quiz-score b{color:var(--excel);}
+.q-card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px 24px; margin-bottom:16px;}
+.q-card .qn{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:.05em;}
+.q-card h4{margin:6px 0 14px; font-size:15.5px; line-height:1.5;}
+.q-opts{display:grid; gap:8px;}
+.q-opt{
+  text-align:left; border:1px solid var(--line-strong); background:var(--bg); border-radius:10px; padding:11px 14px;
+  font-size:13.5px; cursor:pointer; transition:all .15s ease; font-family:'Inter',sans-serif; color:var(--ink);
+}
+.q-opt:hover{border-color:var(--excel);}
+.q-opt.correct{background:#E6F5EC; border-color:var(--excel); color:#0C5C31; font-weight:600;}
+.q-opt.wrong{background:#FDEDEC; border-color:var(--danger); color:#8A2A22;}
+.q-explain{margin-top:12px; font-size:12.5px; color:var(--ink-dim); background:var(--bg); border-radius:8px; padding:10px 12px; display:none; line-height:1.6;}
+.q-explain.show{display:block;}
+
+/* ============ CHEATSHEET ============ */
+.cheat-section{max-width:1200px; margin:0 auto 80px; padding:0 5vw;}
+.cheat-section h2{font-size:25px; margin-bottom:16px;}
+.cheat-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:16px; background:var(--surface);}
+table.cheat{width:100%; border-collapse:collapse; min-width:760px; font-size:13px;}
+table.cheat th{text-align:left; font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; color:var(--ink-dim); padding:11px 14px; border-bottom:1px solid var(--line); background:var(--grid-header);}
+table.cheat td{padding:10px 14px; border-bottom:1px solid var(--line); color:var(--ink-dim);}
+table.cheat td.fn{font-family:'JetBrains Mono',monospace; color:var(--excel); font-weight:700;}
+table.cheat tr:last-child td{border-bottom:none;}
+
+footer{max-width:1200px; margin:0 auto; padding:26px 5vw 60px; color:var(--ink-dim); font-size:12.5px; border-top:1px solid var(--line);}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="eyebrow">📊 Clase completa · De cero a experto</span>
+  <h1>Todas las fórmulas de <span class="accent">Excel</span>, explicadas con ejemplos reales.</h1>
+  <p class="lead">Desde SUMA hasta las fórmulas de matrices dinámicas, cada función con su sintaxis, un mini-Excel de ejemplo y un tip de uso real en empresa. Al final: quiz interactivo y hoja de referencia rápida.</p>
+  <div class="hero-stats">
+    <div class="stat"><b id="totalCount">0</b><span>Fórmulas cubiertas</span></div>
+    <div class="stat"><b>10</b><span>Categorías</span></div>
+    <div class="stat"><b>8</b><span>Preguntas de práctica</span></div>
+    <div class="stat"><b>0 → 100</b><span>Nivel básico a avanzado</span></div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="controls-inner">
+    <input type="text" id="searchBox" placeholder="🔍 Busca una fórmula (ej: buscarv, extrae, si)...">
+    <div class="chip-scroll" id="catChips"></div>
+  </div>
+</div>
+
+<div id="formulaSections"></div>
+
+<div class="section-label"><h2>Automatiza tu Excel sin escribir una sola fórmula</h2></div>
+<div class="auto-grid">
+  <div class="auto-card"><div class="aicon">📋</div><h4>Tablas de Excel (Ctrl+T)</h4><p>Convierte tu rango en una Tabla real: fórmulas que se copian solas al agregar filas, filtros automáticos y referencias con nombre en vez de "A2:A50".</p></div>
+  <div class="auto-card"><div class="aicon">🔄</div><h4>Tablas dinámicas</h4><p>Resume miles de filas en segundos: arrastra "Puesto" a filas y "Candidatos" a valores, y obtén el conteo por puesto sin escribir una sola función.</p></div>
+  <div class="auto-card"><div class="aicon">🧩</div><h4>Power Query</h4><p>Conecta, limpia y combina datos de varios archivos o de una carpeta entera automáticamente — se actualiza con un clic en "Actualizar todo".</p></div>
+  <div class="auto-card"><div class="aicon">🎯</div><h4>Formato condicional</h4><p>Colorea automáticamente celdas según reglas: candidatos vencidos en rojo, entrevistas de hoy en amarillo, sin tocar nada manualmente.</p></div>
+  <div class="auto-card"><div class="aicon">✅</div><h4>Validación de datos</h4><p>Crea listas desplegables (ej. "Confirmado / Pendiente / Rechazado") para que nadie escriba texto libre inconsistente en tu hoja.</p></div>
+  <div class="auto-card"><div class="aicon">🤖</div><h4>Macros / VBA</h4><p>Graba una secuencia de acciones repetitivas (Programador → Grabar macro) y repítela con un botón. La puerta de entrada a automatizar de verdad.</p></div>
+</div>
+
+<div class="quiz-section">
+  <div class="quiz-head">
+    <h2>Ponte a prueba</h2>
+    <div class="quiz-score">Puntaje: <b id="scoreVal">0</b> / <span id="scoreTotal">0</span></div>
+  </div>
+  <div id="quizList"></div>
+</div>
+
+<div class="cheat-section">
+  <h2>Hoja de referencia rápida</h2>
+  <div class="cheat-wrap" id="cheatWrap"></div>
+</div>
+
+<footer>Clase completa de Excel — fórmulas en español (nomenclatura de Excel en configuración regional Latinoamérica). Los nombres en inglés se muestran junto a cada función para cuando trabajes con archivos configurados en inglés.</footer>
+
+<script>
+/* ================= DATA: FORMULAS ================= */
+const formulas = [
+{cat:"Básicas", name:"SUMA", en:"SUM", lvl:"Básico", color:"#1D6F42",
+ syntax:"=SUMA(número1; [número2]; ...)",
+ desc:"Suma todos los números de un rango de celdas.",
+ grid:{headers:["A","B"], rows:[["Ventas",""],[120,""],[80,""],[45,""]], formula:{row:4,col:2,text:"=SUMA(B2:B4)",result:"245"}},
+ tip:"Puedes sumar rangos no contiguos: =SUMA(B2:B4; D2:D4)."},
+{cat:"Básicas", name:"PROMEDIO", en:"AVERAGE", lvl:"Básico", color:"#1D6F42",
+ syntax:"=PROMEDIO(número1; [número2]; ...)",
+ desc:"Calcula el promedio (media aritmética) de un conjunto de valores.",
+ grid:{headers:["A","B"], rows:[["Examen",""],[14,""],[18,""],[16,""]], formula:{row:4,col:2,text:"=PROMEDIO(B2:B4)",result:"16"}},
+ tip:"Ignora celdas vacías automáticamente, pero cuenta los ceros."},
+{cat:"Básicas", name:"CONTAR / CONTARA", en:"COUNT / COUNTA", lvl:"Básico", color:"#1D6F42",
+ syntax:"=CONTAR(rango)   ·   =CONTARA(rango)",
+ desc:"CONTAR cuenta solo celdas con números. CONTARA cuenta celdas con cualquier contenido (texto incluido).",
+ grid:{headers:["A"], rows:[["Ana"],[""],["Luis"],[30]], formula:{row:4,col:1,text:"=CONTARA(A1:A4)",result:"3"}},
+ tip:"Usa CONTAR.BLANCO(rango) si necesitas saber cuántas celdas están vacías."},
+{cat:"Básicas", name:"MÁX / MÍN", en:"MAX / MIN", lvl:"Básico", color:"#1D6F42",
+ syntax:"=MAX(rango)   ·   =MIN(rango)",
+ desc:"Devuelve el valor más alto o más bajo de un rango.",
+ grid:{headers:["A"], rows:[[120],[95],[210],[60]], formula:{row:3,col:1,text:"=MAX(A1:A4)",result:"210"}},
+ tip:"Combínalo con SI para alertar cuándo un valor supera un límite."},
+{cat:"Básicas", name:"REDONDEAR", en:"ROUND", lvl:"Básico", color:"#1D6F42",
+ syntax:"=REDONDEAR(número; núm_decimales)",
+ desc:"Redondea un número a la cantidad de decimales que definas. Con 0 decimales, redondea a entero.",
+ grid:{headers:["A"], rows:[[19.876]], formula:{row:1,col:2,text:"=REDONDEAR(A1;2)",result:"19.88"}},
+ tip:"REDONDEA.MAS y REDONDEA.MENOS fuerzan el redondeo hacia arriba o abajo, sin importar el decimal."},
+
+{cat:"Texto", name:"IZQUIERDA", en:"LEFT", lvl:"Básico", color:"#2564EB",
+ syntax:"=IZQUIERDA(texto; núm_caracteres)",
+ desc:"Extrae caracteres desde el inicio (izquierda) de un texto.",
+ grid:{headers:["A"], rows:[["INV-2026-045"]], formula:{row:1,col:2,text:"=IZQUIERDA(A1;3)",result:"INV"}},
+ tip:"Muy usado para separar prefijos de códigos o extraer el nombre antes de un espacio."},
+{cat:"Texto", name:"DERECHA", en:"RIGHT", lvl:"Básico", color:"#2564EB",
+ syntax:"=DERECHA(texto; núm_caracteres)",
+ desc:"Extrae caracteres desde el final (derecha) de un texto.",
+ grid:{headers:["A"], rows:[["INV-2026-045"]], formula:{row:1,col:2,text:"=DERECHA(A1;3)",result:"045"}},
+ tip:"Combínala con LARGO() cuando no sepas cuántos caracteres tiene el texto: =DERECHA(A1;LARGO(A1)-4)."},
+{cat:"Texto", name:"EXTRAE", en:"MID", lvl:"Básico", color:"#2564EB",
+ syntax:"=EXTRAE(texto; posición_inicial; núm_caracteres)",
+ desc:"Extrae caracteres desde cualquier punto intermedio de un texto.",
+ grid:{headers:["A"], rows:[["INV-2026-045"]], formula:{row:1,col:2,text:"=EXTRAE(A1;5;4)",result:"2026"}},
+ tip:"La fórmula más flexible de las tres — úsala cuando el dato que buscas no está ni al inicio ni al final."},
+{cat:"Texto", name:"CONCAT / TEXTO.UNIR", en:"CONCAT / TEXTJOIN", lvl:"Intermedio", color:"#2564EB",
+ syntax:"=CONCAT(texto1;texto2;...)   ·   =TEXTO.UNIR(delimitador;true;rango)",
+ desc:"Unen varios textos en uno solo. TEXTO.UNIR además permite un separador (ej. coma o espacio) automático entre cada valor.",
+ grid:{headers:["A","B"], rows:[["Ana","Torres"]], formula:{row:1,col:3,text:'=TEXTO.UNIR(" ";TRUE;A1:B1)',result:"Ana Torres"}},
+ tip:"TEXTO.UNIR es mejor que unir con \"&\" cuando tienes muchas celdas, porque no repites el separador manualmente."},
+{cat:"Texto", name:"MAYUSC / MINUSC / NOMPROPIO", en:"UPPER / LOWER / PROPER", lvl:"Básico", color:"#2564EB",
+ syntax:"=MAYUSC(texto)  ·  =MINUSC(texto)  ·  =NOMPROPIO(texto)",
+ desc:"Cambian el formato del texto: todo mayúsculas, todo minúsculas, o con la primera letra de cada palabra en mayúscula.",
+ grid:{headers:["A"], rows:[["ana torres"]], formula:{row:1,col:2,text:"=NOMPROPIO(A1)",result:"Ana Torres"}},
+ tip:"Perfecto para uniformar bases de datos de candidatos escritas con formatos distintos."},
+{cat:"Texto", name:"ESPACIOS", en:"TRIM", lvl:"Básico", color:"#2564EB",
+ syntax:"=ESPACIOS(texto)",
+ desc:"Elimina espacios extra al inicio, final y entre palabras (deja solo un espacio simple).",
+ grid:{headers:["A"], rows:[["  Ana   Torres  "]], formula:{row:1,col:2,text:"=ESPACIOS(A1)",result:"Ana Torres"}},
+ tip:"Imprescindible antes de comparar o buscar texto importado de otro sistema — los espacios invisibles rompen las búsquedas."},
+{cat:"Texto", name:"SUSTITUIR", en:"SUBSTITUTE", lvl:"Intermedio", color:"#2564EB",
+ syntax:"=SUSTITUIR(texto; texto_original; texto_nuevo; [núm_ocurrencia])",
+ desc:"Reemplaza un texto específico dentro de otro texto.",
+ grid:{headers:["A"], rows:[["51-987-654-321"]], formula:{row:1,col:2,text:'=SUSTITUIR(A1;"-";"")',result:"51987654321"}},
+ tip:"La fórmula perfecta para limpiar números de teléfono antes de mandarlos a una API de WhatsApp."},
+{cat:"Texto", name:"HALLAR / ENCONTRAR", en:"SEARCH / FIND", lvl:"Intermedio", color:"#2564EB",
+ syntax:"=HALLAR(texto_buscado; dentro_del_texto)",
+ desc:"Devuelve la posición donde aparece un texto dentro de otro. HALLAR no distingue mayúsculas, ENCONTRAR sí.",
+ grid:{headers:["A"], rows:[["candidato@correo.com"]], formula:{row:1,col:2,text:'=HALLAR("@";A1)',result:"10"}},
+ tip:"Se usa casi siempre combinada con EXTRAE para separar usuario y dominio de un correo."},
+{cat:"Texto", name:"LARGO", en:"LEN", lvl:"Básico", color:"#2564EB",
+ syntax:"=LARGO(texto)",
+ desc:"Cuenta cuántos caracteres tiene un texto, incluidos espacios.",
+ grid:{headers:["A"], rows:[["987654321"]], formula:{row:1,col:2,text:"=LARGO(A1)",result:"9"}},
+ tip:"Úsala para validar que un número de teléfono tenga la cantidad correcta de dígitos antes de enviarlo."},
+
+{cat:"Búsqueda", name:"BUSCARV", en:"VLOOKUP", lvl:"Intermedio", color:"#7C3AED",
+ syntax:"=BUSCARV(valor_buscado; matriz; núm_columna; [aproximado])",
+ desc:"Busca un valor en la primera columna de una tabla y devuelve un dato de la misma fila, en la columna que indiques.",
+ grid:{headers:["A","B"], rows:[["ID","Puesto"],[101,"Analista"],[102,"Diseñador"]], formula:{row:0,col:4,text:"=BUSCARV(102;A2:B3;2;FALSO)",result:"Diseñador"}},
+ tip:"Siempre usa FALSO (coincidencia exacta) al buscar IDs o nombres — el aproximado casi nunca es lo que quieres."},
+{cat:"Búsqueda", name:"BUSCARX", en:"XLOOKUP", lvl:"Avanzado", color:"#7C3AED",
+ syntax:"=BUSCARX(valor_buscado; matriz_buscada; matriz_devuelta; [si_no_hallado])",
+ desc:"El reemplazo moderno de BUSCARV: busca en cualquier dirección (no solo hacia la derecha) y no se rompe si insertas columnas.",
+ grid:{headers:["A","B"], rows:[["ID","Puesto"],[101,"Analista"],[102,"Diseñador"]], formula:{row:0,col:4,text:'=BUSCARX(102;A2:A3;B2:B3;"No encontrado")',result:"Diseñador"}},
+ tip:"Disponible en Excel 365 y 2021+. Si tienes una versión más antigua, usa INDICE + COINCIDIR (siguiente fórmula)."},
+{cat:"Búsqueda", name:"ÍNDICE + COINCIDIR", en:"INDEX + MATCH", lvl:"Avanzado", color:"#7C3AED",
+ syntax:"=INDICE(matriz; COINCIDIR(valor; rango_buscado; 0))",
+ desc:"La combinación más flexible antes de que existiera BUSCARX: COINCIDIR encuentra la posición, ÍNDICE devuelve el valor en esa posición.",
+ grid:{headers:["A","B"], rows:[["ID","Puesto"],[101,"Analista"],[102,"Diseñador"]], formula:{row:0,col:4,text:"=INDICE(B2:B3;COINCIDIR(102;A2:A3;0))",result:"Diseñador"}},
+ tip:"A diferencia de BUSCARV, puede buscar hacia la izquierda y no se rompe si mueves columnas."},
+{cat:"Búsqueda", name:"BUSCARH", en:"HLOOKUP", lvl:"Intermedio", color:"#7C3AED",
+ syntax:"=BUSCARH(valor_buscado; matriz; núm_fila; [aproximado])",
+ desc:"Igual que BUSCARV pero busca en la primera fila y devuelve un valor de una fila hacia abajo — útil en tablas horizontales.",
+ grid:{headers:["A","B","C"], rows:[["Ene","Feb","Mar"],[100,150,120]], formula:{row:0,col:4,text:"=BUSCARH(\"Feb\";A1:C2;2;FALSO)",result:"150"}},
+ tip:"Poco usado hoy — la mayoría prefiere reordenar los datos en columnas y usar BUSCARV o BUSCARX."},
+{cat:"Búsqueda", name:"INDIRECTO", en:"INDIRECT", lvl:"Avanzado", color:"#7C3AED",
+ syntax:"=INDIRECTO(texto_referencia)",
+ desc:"Convierte un texto en una referencia de celda real. Permite construir referencias \"dinámicas\" armadas con texto.",
+ grid:{headers:["A"], rows:[["B5"]], formula:{row:1,col:2,text:"=INDIRECTO(A1)",result:"(valor de B5)"}},
+ tip:"Potente pero delicado: si borras la hoja referenciada, INDIRECTO no lo detecta como error hasta que recalcula."},
+{cat:"Búsqueda", name:"DESREF", en:"OFFSET", lvl:"Avanzado", color:"#7C3AED",
+ syntax:"=DESREF(referencia; filas; columnas; [alto]; [ancho])",
+ desc:"Devuelve una referencia desplazada un número de filas/columnas desde un punto de partida.",
+ grid:{headers:["A"], rows:[[10],[20],[30]], formula:{row:0,col:2,text:"=DESREF(A1;2;0)",result:"30"}},
+ tip:"Útil en rangos dinámicos, pero hoy se prefiere usar Tablas de Excel para lo mismo, con menos riesgo de error."},
+
+{cat:"Lógicas", name:"SI", en:"IF", lvl:"Básico", color:"#D97706",
+ syntax:"=SI(prueba_lógica; valor_si_verdadero; valor_si_falso)",
+ desc:"Evalúa una condición y devuelve un resultado u otro según se cumpla o no.",
+ grid:{headers:["A"], rows:[[16]], formula:{row:1,col:2,text:'=SI(A1>=14;"Aprobado";"Desaprobado")',result:"Aprobado"}},
+ tip:"Puedes anidar varios SI, pero si son más de 3 niveles, mejor usa SI.CONJUNTO — es más legible."},
+{cat:"Lógicas", name:"Y / O / NO", en:"AND / OR / NOT", lvl:"Básico", color:"#D97706",
+ syntax:"=Y(condición1;condición2)  ·  =O(condición1;condición2)  ·  =NO(condición)",
+ desc:"Combinan varias condiciones lógicas. Y requiere que TODAS se cumplan; O requiere que al menos UNA se cumpla.",
+ grid:{headers:["A","B"], rows:[[16,"Sí"]], formula:{row:0,col:3,text:'=Y(A1>=14;B1="Sí")',result:"VERDADERO"}},
+ tip:"Casi siempre van dentro de un SI: =SI(Y(A1>=14;B1=\"Sí\");\"Cumple\";\"No cumple\")."},
+{cat:"Lógicas", name:"SI.ERROR", en:"IFERROR", lvl:"Intermedio", color:"#D97706",
+ syntax:"=SI.ERROR(fórmula; valor_si_error)",
+ desc:"Si la fórmula da error (#N/A, #DIV/0!, etc.), muestra el valor alternativo que definas en vez del error.",
+ grid:{headers:["A"], rows:[[100],[0]], formula:{row:1,col:2,text:'=SI.ERROR(A1/A2;"N/A")',result:"N/A"}},
+ tip:"Envuelve siempre tus BUSCARV con SI.ERROR en hojas que verán otras personas — evita el feo #N/A."},
+{cat:"Lógicas", name:"SI.CONJUNTO", en:"IFS", lvl:"Avanzado", color:"#D97706",
+ syntax:"=SI.CONJUNTO(condición1;valor1;condición2;valor2;...)",
+ desc:"Evalúa varias condiciones en orden y devuelve el valor de la primera que se cumpla — reemplaza los SI anidados.",
+ grid:{headers:["A"], rows:[[16]], formula:{row:1,col:2,text:'=SI.CONJUNTO(A1>=17;"Excelente";A1>=14;"Aprobado";A1<14;"Desaprobado")',result:"Aprobado"}},
+ tip:"Mucho más legible que 3 SI anidados uno dentro de otro."},
+
+{cat:"Fecha y hora", name:"HOY / AHORA", en:"TODAY / NOW", lvl:"Básico", color:"#128C4A",
+ syntax:"=HOY()   ·   =AHORA()",
+ desc:"HOY() devuelve la fecha actual. AHORA() devuelve fecha y hora actual. Se actualizan solas cada vez que abres el archivo.",
+ grid:{headers:["A"], rows:[[""]], formula:{row:0,col:1,text:"=HOY()",result:"11/07/2026"}},
+ tip:"No sirven para \"congelar\" una fecha de registro — para eso pega el valor con Ctrl+Shift+; en vez de la fórmula."},
+{cat:"Fecha y hora", name:"SIFECHA", en:"DATEDIF", lvl:"Avanzado", color:"#128C4A",
+ syntax:'=SIFECHA(fecha_inicio; fecha_fin; "unidad")',
+ desc:'Calcula la diferencia entre dos fechas. Unidad "d"=días, "m"=meses, "y"=años.',
+ grid:{headers:["A","B"], rows:[["01/01/2020","11/07/2026"]], formula:{row:0,col:3,text:'=SIFECHA(A1;B1;"y")',result:"6"}},
+ tip:"No aparece en el autocompletado de Excel, pero funciona perfecto — es una función \"oculta\" heredada de Lotus 1-2-3."},
+{cat:"Fecha y hora", name:"FIN.MES", en:"EOMONTH", lvl:"Intermedio", color:"#128C4A",
+ syntax:"=FIN.MES(fecha_inicial; meses)",
+ desc:"Devuelve el último día del mes, X meses antes o después de una fecha dada.",
+ grid:{headers:["A"], rows:[["15/07/2026"]], formula:{row:1,col:2,text:"=FIN.MES(A1;0)",result:"31/07/2026"}},
+ tip:"Con meses = 1 obtienes el fin del mes siguiente; con -1, el fin del mes anterior."},
+{cat:"Fecha y hora", name:"DIAS.LAB", en:"NETWORKDAYS", lvl:"Avanzado", color:"#128C4A",
+ syntax:"=DIAS.LAB(fecha_inicial; fecha_final; [festivos])",
+ desc:"Cuenta días hábiles (excluye sábados y domingos) entre dos fechas, y opcionalmente una lista de feriados.",
+ grid:{headers:["A","B"], rows:[["01/07/2026","11/07/2026"]], formula:{row:0,col:3,text:"=DIAS.LAB(A1;B1)",result:"9"}},
+ tip:"Ideal para calcular fechas límite de procesos de selección considerando solo días laborables."},
+
+{cat:"Condicionales", name:"SUMAR.SI / SUMAR.SI.CONJUNTO", en:"SUMIF / SUMIFS", lvl:"Intermedio", color:"#DC2626",
+ syntax:"=SUMAR.SI(rango; criterio; [rango_suma])",
+ desc:"Suma solo las celdas que cumplen una condición. La versión CONJUNTO permite varias condiciones a la vez.",
+ grid:{headers:["A","B"], rows:[["Puesto","Sueldo"],["Analista",3000],["Diseñador",2800],["Analista",3200]], formula:{row:0,col:4,text:'=SUMAR.SI(A2:A4;"Analista";B2:B4)',result:"6200"}},
+ tip:"SUMAR.SI.CONJUNTO(B:B;A:A;\"Analista\";C:C;\"Activo\") te deja filtrar por dos columnas a la vez."},
+{cat:"Condicionales", name:"CONTAR.SI / CONTAR.SI.CONJUNTO", en:"COUNTIF / COUNTIFS", lvl:"Intermedio", color:"#DC2626",
+ syntax:"=CONTAR.SI(rango; criterio)",
+ desc:"Cuenta cuántas celdas cumplen una condición. La versión CONJUNTO permite combinar varias condiciones.",
+ grid:{headers:["A"], rows:[["Confirmado"],["Pendiente"],["Confirmado"]], formula:{row:0,col:2,text:'=CONTAR.SI(A1:A3;"Confirmado")',result:"2"}},
+ tip:"Es la fórmula estrella para saber en un vistazo cuántos candidatos confirmaron su entrevista."},
+{cat:"Condicionales", name:"PROMEDIO.SI", en:"AVERAGEIF", lvl:"Intermedio", color:"#DC2626",
+ syntax:"=PROMEDIO.SI(rango; criterio; [rango_promedio])",
+ desc:"Calcula el promedio solo de las celdas que cumplen una condición.",
+ grid:{headers:["A","B"], rows:[["Área","Puntaje"],["Ventas",85],["Tech",90],["Ventas",75]], formula:{row:0,col:4,text:'=PROMEDIO.SI(A2:A4;"Ventas";B2:B4)',result:"80"}},
+ tip:"Combínala con formato condicional para resaltar promedios por debajo del objetivo."},
+{cat:"Condicionales", name:"SUBTOTALES", en:"SUBTOTAL", lvl:"Avanzado", color:"#DC2626",
+ syntax:"=SUBTOTALES(núm_función; rango)",
+ desc:"Calcula sumas, promedios o conteos que se ajustan automáticamente al aplicar filtros — ignora filas ocultas por un filtro.",
+ grid:{headers:["A"], rows:[[100],[200],[150]], formula:{row:0,col:2,text:"=SUBTOTALES(9;A1:A3)",result:"450 (se ajusta con filtros)"}},
+ tip:"El número 9 = suma, 1 = promedio, 3 = contar. Es la fórmula correcta para totales en tablas filtrables."},
+
+{cat:"Matrices dinámicas", name:"ÚNICOS", en:"UNIQUE", lvl:"Avanzado", color:"#0EA5E9",
+ syntax:"=ÚNICOS(matriz)",
+ desc:"Extrae automáticamente los valores únicos (sin duplicados) de una lista, y se actualiza sola si cambian los datos.",
+ grid:{headers:["A"], rows:[["Lima"],["Lima"],["Arequipa"],["Cusco"]], formula:{row:0,col:2,text:"=ÚNICOS(A1:A4)",result:"Lima, Arequipa, Cusco"}},
+ tip:"Se \"derrama\" en varias celdas automáticamente (spill) — no necesitas arrastrar la fórmula hacia abajo."},
+{cat:"Matrices dinámicas", name:"FILTRAR", en:"FILTER", lvl:"Avanzado", color:"#0EA5E9",
+ syntax:"=FILTRAR(matriz; incluir; [si_vacío])",
+ desc:"Devuelve solo las filas que cumplen una condición — como un filtro manual, pero automático y en vivo.",
+ grid:{headers:["A","B"], rows:[["Ana",16],["Luis",12],["Eva",18]], formula:{row:0,col:3,text:"=FILTRAR(A1:A3;B1:B3>=14)",result:"Ana, Eva"}},
+ tip:"El reemplazo moderno de las fórmulas de matriz complicadas que antes requerían Ctrl+Shift+Enter."},
+{cat:"Matrices dinámicas", name:"ORDENAR", en:"SORT", lvl:"Avanzado", color:"#0EA5E9",
+ syntax:"=ORDENAR(matriz; [índice_orden]; [orden]; [por_columna])",
+ desc:"Ordena una lista automáticamente ascendente o descendente, sin tocar el botón de ordenar manual.",
+ grid:{headers:["A"], rows:[[30],[10],[20]], formula:{row:0,col:2,text:"=ORDENAR(A1:A3;1;1)",result:"10, 20, 30"}},
+ tip:"Combínala con FILTRAR: =ORDENAR(FILTRAR(A:A;B:B>10);1;-1) para filtrar y ordenar en una sola fórmula."},
+{cat:"Matrices dinámicas", name:"SECUENCIA", en:"SEQUENCE", lvl:"Avanzado", color:"#0EA5E9",
+ syntax:"=SECUENCIA(filas; [columnas]; [inicio]; [incremento])",
+ desc:"Genera automáticamente una lista de números consecutivos — útil para numerar filas o generar calendarios.",
+ grid:{headers:["A"], rows:[[""]], formula:{row:0,col:1,text:"=SECUENCIA(5;1;1;1)",result:"1,2,3,4,5"}},
+ tip:"Genera IDs correlativos automáticos para tu lista de candidatos sin arrastrar nada."},
+
+{cat:"Financieras", name:"PAGO", en:"PMT", lvl:"Avanzado", color:"#EC4899",
+ syntax:"=PAGO(tasa; nper; va)",
+ desc:"Calcula la cuota periódica de un préstamo, dado la tasa de interés y el número de pagos.",
+ grid:{headers:["A"], rows:[[""]], formula:{row:0,col:1,text:"=PAGO(5%/12;24;-10000)",result:"S/ 438.71"}},
+ tip:"El valor actual (va) se ingresa negativo por convención — representa dinero que sale."},
+{cat:"Financieras", name:"VF (Valor Futuro)", en:"FV", lvl:"Avanzado", color:"#EC4899",
+ syntax:"=VF(tasa; nper; pago; [va])",
+ desc:"Calcula cuánto crecerá una inversión con aportes periódicos y una tasa de interés fija.",
+ grid:{headers:["A"], rows:[[""]], formula:{row:0,col:1,text:"=VF(4%/12;12;-500)",result:"S/ 6,127.51"}},
+ tip:"Muy usado para proyectar ahorros o fondos de inversión mes a mes."},
+{cat:"Financieras", name:"TASA", en:"RATE", lvl:"Avanzado", color:"#EC4899",
+ syntax:"=TASA(nper; pago; va; [vf])",
+ desc:"Calcula la tasa de interés implícita de un préstamo o inversión, dado el número de pagos y los montos.",
+ grid:{headers:["A"], rows:[[""]], formula:{row:0,col:1,text:"=TASA(24;-450;10000)",result:"1.2% mensual"}},
+ tip:"Útil para comparar si una oferta de crédito realmente conviene frente a otra."},
+
+{cat:"Enlaces", name:"HIPERVINCULO", en:"HYPERLINK", lvl:"Intermedio", color:"#2564EB",
+ syntax:'=HIPERVINCULO(ubicación; [nombre_descriptivo])',
+ desc:"Crea un enlace clickeable dentro de una celda, con un texto amigable en vez de la URL completa.",
+ grid:{headers:["A"], rows:[[""]], formula:{row:0,col:1,text:'=HIPERVINCULO("https://wa.me/51987654321";"Escribir por WhatsApp")',result:"Escribir por WhatsApp (link)"}},
+ tip:"También puedes insertar un link manual sin fórmula con Ctrl+K sobre cualquier celda seleccionada."},
+];
+
+/* ================= DATA: QUIZ ================= */
+const quiz = [
+ {q:"¿Qué fórmula usarías para extraer los primeros 3 caracteres de \"INV-2026\"?", opts:["EXTRAE","IZQUIERDA","DERECHA","LARGO"], a:1, ex:"IZQUIERDA(texto;núm_caracteres) siempre corta desde el inicio del texto."},
+ {q:"Quieres sumar solo los sueldos de los \"Analistas\". ¿Cuál usas?", opts:["SUMA","CONTAR.SI","SUMAR.SI","PROMEDIO.SI"], a:2, ex:"SUMAR.SI suma un rango solo cuando se cumple una condición en otro rango."},
+ {q:"¿Cuál es el reemplazo moderno de BUSCARV que busca en cualquier dirección?", opts:["BUSCARH","INDIRECTO","BUSCARX","DESREF"], a:2, ex:"BUSCARX (XLOOKUP) busca hacia la izquierda o derecha y no se rompe si insertas columnas."},
+ {q:"Tu BUSCARV muestra #N/A en la hoja que verá tu jefe. ¿Qué función lo soluciona?", opts:["SI.ERROR","SI.CONJUNTO","NO","ESPACIOS"], a:0, ex:"SI.ERROR envuelve la fórmula y muestra un valor alternativo en vez del error."},
+ {q:"¿Qué fórmula cuenta cuántas celdas tienen exactamente el texto \"Confirmado\"?", opts:["SUMA","CONTAR","CONTAR.SI","CONTARA"], a:2, ex:"CONTAR.SI cuenta celdas que cumplen una condición específica, como un texto exacto."},
+ {q:"Necesitas el último día del mes de una fecha. ¿Cuál usas?", opts:["FIN.MES","SIFECHA","HOY","DIAS.LAB"], a:0, ex:"FIN.MES(fecha;0) devuelve el último día del mes actual de esa fecha."},
+ {q:"¿Qué función te da una lista de valores sin duplicados que se actualiza sola?", opts:["FILTRAR","ORDENAR","ÚNICOS","SECUENCIA"], a:2, ex:"ÚNICOS extrae automáticamente los valores distintos de una lista."},
+ {q:"Quieres limpiar espacios extra antes de comparar dos textos importados. ¿Qué usas?", opts:["SUSTITUIR","ESPACIOS","LARGO","HALLAR"], a:1, ex:"ESPACIOS (TRIM) elimina espacios sobrantes al inicio, final y entre palabras."},
+];
+
+/* ================= RENDER FORMULAS ================= */
+const categories = [...new Set(formulas.map(f=>f.cat))];
+document.getElementById('totalCount').textContent = formulas.length + "+";
+
+function colLetter(i){ return String.fromCharCode(65+i); }
+
+function renderGrid(g, name){
+  const cols = g.headers.length;
+  let html = '<div class="mini-sheet"><div class="mini-fbar"><span class="fx">fx</span>' + escapeHtml(g.formula.text) + '</div><table class="gtable"><tr><th></th>';
+  for(let c=0;c<cols;c++) html += '<th>'+colLetter(c)+'</th>';
+  if(g.formula.col > cols) html += '<th>'+colLetter(cols)+'</th>';
+  html += '</tr>';
+  g.rows.forEach((row,ri)=>{
+    html += '<tr><td class="rownum">'+(ri+1)+'</td>';
+    row.forEach((cell,ci)=>{
+      const isResult = (g.formula.row===ri && g.formula.col===ci+1);
+      html += '<td'+(isResult?' class="result"':'')+'>'+ (cell===""?"":escapeHtml(String(cell))) +'</td>';
+    });
+    if(g.formula.row===ri && g.formula.col > row.length){
+      html += '<td class="result">'+escapeHtml(g.formula.result)+'</td>';
+    }
+    html += '</tr>';
+  });
+  if(g.formula.row >= g.rows.length){
+    html += '<tr><td class="rownum">'+(g.rows.length+1)+'</td>';
+    for(let c=0;c<cols;c++) html += '<td></td>';
+    html += '<td class="result">'+escapeHtml(g.formula.result)+'</td></tr>';
+  }
+  html += '</table></div>';
+  return html;
+}
+function escapeHtml(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+const sectionsWrap = document.getElementById('formulaSections');
+categories.forEach(cat=>{
+  const label = document.createElement('div');
+  label.className = 'section-label';
+  label.setAttribute('data-cat-section', cat);
+  const items = formulas.filter(f=>f.cat===cat);
+  label.innerHTML = '<h2>'+cat+'</h2><span class="count">'+items.length+' fórmulas</span>';
+  sectionsWrap.appendChild(label);
+
+  const grid = document.createElement('div');
+  grid.className = 'formula-grid';
+  items.forEach(f=>{
+    const card = document.createElement('div');
+    card.className = 'f-card';
+    card.setAttribute('data-cat', f.cat);
+    card.setAttribute('data-search', (f.name+' '+f.en+' '+f.desc).toLowerCase());
+    card.style.setProperty('--lvl', f.color);
+    card.innerHTML = `
+      <div class="f-top">
+        <div><h3>${f.name}</h3><div class="f-en">${f.en}</div></div>
+        <span class="lvl-badge">${f.lvl}</span>
+      </div>
+      <div class="syntax">${escapeHtml(f.syntax)}</div>
+      <div class="f-desc">${f.desc}</div>
+      ${renderGrid(f.grid, f.name)}
+      <div class="f-tip"><b>Tip real de empresa:</b> ${f.tip}</div>
+    `;
+    grid.appendChild(card);
+  });
+  sectionsWrap.appendChild(grid);
+});
+
+/* ================= CATEGORY CHIPS ================= */
+const chipWrap = document.getElementById('catChips');
+const allChip = document.createElement('button');
+allChip.className = 'cat-chip active';
+allChip.textContent = 'Todas';
+allChip.onclick = ()=>filterCat('all', allChip);
+chipWrap.appendChild(allChip);
+categories.forEach(cat=>{
+  const chip = document.createElement('button');
+  chip.className = 'cat-chip';
+  chip.textContent = cat;
+  chip.onclick = ()=>filterCat(cat, chip);
+  chipWrap.appendChild(chip);
+});
+function filterCat(cat, el){
+  document.querySelectorAll('.cat-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('[data-cat-section]').forEach(s=>{
+    s.style.display = (cat==='all' || s.getAttribute('data-cat-section')===cat) ? '' : 'none';
+  });
+  document.querySelectorAll('.formula-grid').forEach(g=>{
+    const secCat = g.previousElementSibling.getAttribute('data-cat-section');
+    g.style.display = (cat==='all' || secCat===cat) ? '' : 'none';
+  });
+  document.getElementById('searchBox').value = '';
+}
+
+/* ================= SEARCH ================= */
+document.getElementById('searchBox').addEventListener('input', (e)=>{
+  const term = e.target.value.toLowerCase().trim();
+  document.querySelectorAll('.cat-chip').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('[data-cat-section]').forEach(s=> s.style.display = '');
+  document.querySelectorAll('.formula-grid').forEach(g=> g.style.display = '');
+  document.querySelectorAll('.f-card').forEach(card=>{
+    const match = term==='' || card.getAttribute('data-search').includes(term);
+    card.classList.toggle('hidden', !match);
+  });
+});
+
+/* ================= QUIZ ================= */
+const quizList = document.getElementById('quizList');
+document.getElementById('scoreTotal').textContent = quiz.length;
+let score = 0;
+quiz.forEach((q,qi)=>{
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  let optsHtml = '';
+  q.opts.forEach((opt,oi)=>{
+    optsHtml += `<button class="q-opt" data-qi="${qi}" data-oi="${oi}">${opt}</button>`;
+  });
+  card.innerHTML = `<div class="qn">Pregunta ${qi+1}</div><h4>${q.q}</h4><div class="q-opts">${optsHtml}</div><div class="q-explain" id="explain-${qi}">${q.ex}</div>`;
+  quizList.appendChild(card);
+});
+quizList.addEventListener('click', (e)=>{
+  if(!e.target.classList.contains('q-opt')) return;
+  const btn = e.target;
+  const qi = +btn.dataset.qi;
+  const oi = +btn.dataset.oi;
+  const card = btn.closest('.q-card');
+  if(card.classList.contains('answered')) return;
+  card.classList.add('answered');
+  const correctIdx = quiz[qi].a;
+  card.querySelectorAll('.q-opt').forEach((b,idx)=>{
+    b.style.pointerEvents = 'none';
+    if(idx===correctIdx) b.classList.add('correct');
+    else if(idx===oi) b.classList.add('wrong');
+  });
+  if(oi===correctIdx){ score++; document.getElementById('scoreVal').textContent = score; }
+  document.getElementById('explain-'+qi).classList.add('show');
+});
+
+/* ================= CHEATSHEET ================= */
+const cheatWrap = document.getElementById('cheatWrap');
+let cheatHtml = '<table class="cheat"><tr><th>Fórmula</th><th>Categoría</th><th>Uso en una línea</th></tr>';
+formulas.forEach(f=>{
+  cheatHtml += `<tr><td class="fn">${f.name}</td><td>${f.cat}</td><td>${f.desc}</td></tr>`;
+});
+cheatHtml += '</table>';
+cheatWrap.innerHTML = cheatHtml;
+</script>
+
+</body>
+</html>
